@@ -13,6 +13,23 @@ const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 app.use(cors());
 app.use(express.json({ limit: '64kb' }));
 
+let readyPromise = null;
+function ensureReady() {
+  if (!readyPromise) {
+    readyPromise = connectDB();
+  }
+  return readyPromise;
+}
+
+app.use('/api', async (_req, _res, next) => {
+  try {
+    await ensureReady();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
@@ -31,13 +48,20 @@ app.get('*', (_req, res) => {
 });
 
 async function startServer() {
-  await connectDB();
+  await ensureReady();
   app.listen(PORT, () => {
     console.log(`[Server] Abi Games running at http://localhost:${PORT} (storage: ${getStorageMode()})`);
   });
 }
 
-startServer().catch((err) => {
-  console.error('[Server] Fatal startup error:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  startServer().catch((err) => {
+    console.error('[Server] Fatal startup error:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  app,
+  ensureReady
+};

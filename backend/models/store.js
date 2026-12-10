@@ -1,10 +1,13 @@
 const fs = require('fs/promises');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
 const { getStorageMode } = require('../config/db');
 
-const DATA_DIR = path.join(__dirname, '..', '..', 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'abi-games-data')
+  : path.join(__dirname, '..', '..', 'data');
 const DATA_FILE = path.join(DATA_DIR, 'db.json');
 
 const DEFAULT_STATS = () => ({
