@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurora">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abi Games — AI-Powered Tic-Tac-Toe</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ai-grid-bg" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-x" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-o" aria-hidden="true"></div>
+
+  <!-- AUTH-FIRST GATEWAY (shown until signed in) -->
+  <section id="authGate" class="auth-gate">
+    <div class="container auth-gate-bar">
+      <div class="brand">
+        <img src="logo.svg" alt="Abi Games logo" class="brand-logo" />
+        <span class="brand-text">
+          <strong>Abi Games</strong>
+          <small>Neural Tic-Tac-Toe Studio</small>
+        </span>
+      </div>
+
+      <div class="gate-bar-right">
+        <span id="gateStorageBadge" class="storage-pill" title="Backend persistence status">Connecting...</span>
+        <div class="theme-switcher" role="group" aria-label="Color Theme">
+          <button class="theme-chip active" data-theme-pick="aurora" title="Aurora AI theme">Aurora</button>
+          <button class="theme-chip" data-theme-pick="matrix" title="Cyber Emerald theme">Emerald</button>
+          <button class="theme-chip" data-theme-pick="light" title="Prism Light theme">Prism</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container auth-gate-grid">
+      <div class="gate-hero">
+        <div class="ai-pill">
+          <span class="pulse-dot"></span>
+          <span>ABI GAMES · NEURAL ENGINE</span>
+        </div>
+        <h1>
+          Tactical X·O Reinvented with
+          <span class="gradient-text">Adaptive AI</span>
+        </h1>
+        <p class="gate-lead">
+          Sign in or create your Abi Games player account to unlock the arena, challenge our unbeatable Minimax AI, track your career streaks, and climb the global leaderboard.
+        </p>
+
+        <div class="gate-features">
+          <div class="feature-card">
+            <strong>3 AI Intelligence Tiers</strong>
+            <span>From casual Easy &amp; tactical Medium to unbeatable Hard Minimax.</span>
+          </div>
+          <div class="feature-card">
+            <strong>Persistent Player Profiles</strong>
+            <span>Every win, draw, and streak synced automatically to your account.</span>
+          </div>
+          <div class="feature-card">
+            <strong>Global Ranked Ladder</strong>
+            <span>Earn bonus points for defeating Hard AI and claim #1 on Abi Games.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-auth-card card glass-highlight">
+        <div class="gate-card-head">
+          <img src="logo.svg" alt="Abi Games" class="gate-mini-logo" />
+          <div>
+            <h2 id="gateTitle">Sign In to Abi Games</h2>
+            <p class="muted" id="gateSubtitle">Authenticate to enter the game arena</p>
+          </div>
+        </div>
+
+        <div class="segmented modal-tabs" role="tablist">
+          <button id="tabLoginBtn" class="seg-btn active" role="tab" aria-selected="true">Sign In</button>
+          <button id="tabRegisterBtn" class="seg-btn" role="tab" aria-selected="false">Sign Up</button>
+        </div>
+
+        <div id="authErrorBox" class="alert-error hidden" role="alert"></div>
+
+        <form id="loginForm" class="auth-form">
+          <label class="field">
+            <span>Username or Email</span>
+            <input id="loginIdentifier" type="text" required autocomplete="username" placeholder="e.g. abi_player" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+          </label>
+          <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block">Sign In &amp; Play</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden">
+          <label class="field">
+            <span>Username</span>
+            <input id="regUsername" type="text" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" autocomplete="username" placeholder="3–20 chars (letters, numbers, _)" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input id="regEmail" type="email" required autocomplete="email" placeholder="you@example.com" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="regPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" />
+          </label>
+          <button id="registerSubmitBtn" type="submit" class="btn btn-primary btn-block">Create Account &amp; Play</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL (unlocked only after sign in / sign up) -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#play" class="brand" data-nav="play">
+          <img src="logo.svg" alt="Abi Games logo" class="brand-logo" />
+          <span class="brand-text">
+            <strong>Abi Games</strong>
+            <small>AI Tic-Tac-Toe</small>
+          </span>
+        </a>
+
+        <nav class="nav-tabs" aria-label="Main Navigation">
+          <button class="nav-tab active" data-view="play">Play</button>
+          <button class="nav-tab" data-view="leaderboard">Leaderboard</button>
+          <button class="nav-tab" data-view="history">History</button>
+          <button class="nav-tab" data-view="profile">Profile</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="theme-switcher" role="group" aria-label="Color Theme">
+            <button class="theme-chip active" data-theme-pick="aurora" title="Aurora AI theme">Aurora</button>
+            <button class="theme-chip" data-theme-pick="matrix" title="Cyber Emerald theme">Emerald</button>
+            <button class="theme-chip" data-theme-pick="light" title="Prism Light theme">Prism</button>
+          </div>
+
+          <span id="storageBadge" class="storage-pill" title="Backend persistence status">Connecting...</span>
+
+          <div id="authUserControls" class="user-pill">
+            <button id="userProfileChip" class="user-chip" title="Open profile">
+              <span id="userAvatar" class="avatar-circle">A</span>
+              <span class="user-chip-info">
+                <strong id="headerUsername">Player</strong>
+                <small id="headerUserPoints">0 pts</small>
+              </span>
+            </button>
+            <button id="logoutBtn" class="btn btn-ghost btn-sm" title="Sign out">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- PLAY VIEW -->
+      <section id="view-play" class="view active">
+        <div class="arena-grid">
+          <div class="arena-primary card glass-highlight">
+            <div class="controls-header">
+              <div class="segmented" role="group" aria-label="Game Mode">
+                <button id="modeAiBtn" class="seg-btn active" data-mode="ai">vs Neural AI</button>
+                <button id="modePvpBtn" class="seg-btn" data-mode="pvp">2 Players</button>
+              </div>
+
+              <div id="aiControls" class="sub-controls">
+                <div class="segmented segmented-sm" role="group" aria-label="AI Difficulty">
+                  <button class="seg-btn" data-difficulty="easy">Easy</button>
+                  <button class="seg-btn active" data-difficulty="medium">Medium</button>
+                  <button class="seg-btn" data-difficulty="hard">Hard</button>
+                </div>
+                <div class="segmented segmented-sm" role="group" aria-label="Choose Your Symbol">
+                  <button id="pickXBtn" class="seg-btn active" data-symbol="X" title="Play as X (first move)">Play X</button>
+                  <button id="pickOBtn" class="seg-btn" data-symbol="O" title="Play as O (second move)">Play O</button>
+                </div>
+              </div>
+
+              <div id="pvpControls" class="sub-controls hidden">
+                <label class="inline-field">
+                  <span>Player O</span>
+                  <input id="p2NameInput" type="text" maxlength="20" value="Player O" placeholder="Player 2 name" />
+                </label>
+              </div>
+            </div>
+
+            <div id="statusBanner" class="status-banner turn-x" aria-live="polite">
+              <span id="statusDot" class="status-dot"></span>
+              <span id="statusText">X's Turn — Make your move</span>
+            </div>
+
+            <div class="board-stage">
+              <div id="gameBoard" class="board" role="grid" aria-label="Abi Games Tic-Tac-Toe 3 by 3 board">
+                <button class="cell" data-index="0" aria-label="Row 1 Column 1, empty"></button>
+                <button class="cell" data-index="1" aria-label="Row 1 Column 2, empty"></button>
+                <button class="cell" data-index="2" aria-label="Row 1 Column 3, empty"></button>
+                <button class="cell" data-index="3" aria-label="Row 2 Column 1, empty"></button>
+                <button class="cell" data-index="4" aria-label="Row 2 Column 2, empty"></button>
+                <button class="cell" data-index="5" aria-label="Row 2 Column 3, empty"></button>
+                <button class="cell" data-index="6" aria-label="Row 3 Column 1, empty"></button>
+                <button class="cell" data-index="7" aria-label="Row 3 Column 2, empty"></button>
+                <button class="cell" data-index="8" aria-label="Row 3 Column 3, empty"></button>
+              </div>
+              <svg id="winLineSvg" class="win-line-svg" viewBox="0 0 300 300" aria-hidden="true">
+                <line id="winLine" class="win-line" x1="0" y1="0" x2="0" y2="0" />
+              </svg>
+            </div>
+
+            <div class="board-footer">
+              <button id="restartBtn" class="btn btn-primary">
+                <span>New Round</span>
+              </button>
+              <button id="resetScoreBtn" class="btn btn-secondary">Reset Session</button>
+              <button id="soundToggleBtn" class="btn btn-ghost" aria-pressed="true" title="Toggle sound effects">
+                SFX: On
+              </button>
+            </div>
+          </div>
+
+          <aside class="arena-sidebar">
+            <div class="card">
+              <div class="card-head">
+                <h2>Session Scoreboard</h2>
+                <span id="sessionBadge" class="badge">Live</span>
+              </div>
+              <div class="score-trio">
+                <div class="score-box score-x">
+                  <span class="score-label" id="xLabel">Player X</span>
+                  <strong id="scoreX">0</strong>
+                </div>
+                <div class="score-box score-draw">
+                  <span class="score-label">Draws</span>
+                  <strong id="scoreDraw">0</strong>
+                </div>
+                <div class="score-box score-o">
+                  <span class="score-label" id="oLabel">Abi AI (Medium)</span>
+                  <strong id="scoreO">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="sidebarAccountCard">
+              <div class="card-head">
+                <h2 id="sidebarAccountTitle">Your Stats</h2>
+                <button id="sidebarProfileBtn" class="link-btn">Profile</button>
+              </div>
+              <div id="sidebarAccountBody" class="mini-stats-grid">
+                <div class="mini-stat">
+                  <span>Career Wins</span>
+                  <strong>0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Points</span>
+                  <strong>0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Best Streak</span>
+                  <strong>0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Hard AI Wins</span>
+                  <strong>0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Recent Matches</h2>
+                <button class="link-btn" data-view-jump="history">View All</button>
+              </div>
+              <div id="recentMatchesList" class="recent-list">
+                <p class="empty-note">Play a round to record your first match.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- LEADERBOARD VIEW -->
+      <section id="view-leaderboard" class="view">
+        <div class="card glass-highlight">
+          <div class="view-header">
+            <div>
+              <h1>Abi Games Leaderboard</h1>
+              <p class="muted">
+                Scoring: Hard AI Win <strong>+5 pts</strong> · Medium AI Win <strong>+3 pts</strong> · Easy AI / PvP Win <strong>+2 pts</strong> · Draw <strong>+1 pt</strong>
+              </p>
+            </div>
+            <button id="refreshLeaderboardBtn" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player</th>
+                  <th>Points</th>
+                  <th>W / L / D</th>
+                  <th>Win Rate</th>
+                  <th>Hard AI Wins</th>
+                  <th>Best Streak</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody">
+                <tr>
+                  <td colspan="7" class="empty-cell">Loading leaderboard...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section id="view-history" class="view">
+        <div class="card glass-highlight">
+          <div class="view-header">
+            <div>
+              <h1>Match History</h1>
+              <p class="muted">Inspect recent Abi Games outcomes, board states, and move counts.</p>
+            </div>
+            <div class="history-actions">
+              <div class="segmented segmented-sm" role="group" aria-label="History Filter">
+                <button id="filterAllHistoryBtn" class="seg-btn active">All Matches</button>
+                <button id="filterMyHistoryBtn" class="seg-btn">My Matches</button>
+              </div>
+              <button id="clearMyHistoryBtn" class="btn btn-danger btn-sm hidden">Clear My History</button>
+            </div>
+          </div>
+
+          <div id="historyGrid" class="history-grid">
+            <p class="empty-note">Loading match history...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE VIEW -->
+      <section id="view-profile" class="view">
+        <div id="profileLoggedIn" class="profile-layout">
+          <div class="card glass-highlight profile-hero">
+            <div class="profile-identity">
+              <div id="profileBigAvatar" class="avatar-large">A</div>
+              <div>
+                <h1 id="profileUsername">Player</h1>
+                <p id="profileEmail" class="muted">player@example.com</p>
+                <span id="profileJoined" class="badge">Abi Games Member</span>
+              </div>
+            </div>
+            <div class="profile-points-box">
+              <span>Total Points</span>
+              <strong id="profilePoints">0</strong>
+            </div>
+          </div>
+
+          <div class="stats-showcase">
+            <div class="card stat-tile">
+              <span>Games Played</span>
+              <strong id="statGames">0</strong>
+            </div>
+            <div class="card stat-tile">
+              <span>Wins</span>
+              <strong id="statWins" class="text-x">0</strong>
+            </div>
+            <div class="card stat-tile">
+              <span>Losses</span>
+              <strong id="statLosses" class="text-o">0</strong>
+            </div>
+            <div class="card stat-tile">
+              <span>Draws</span>
+              <strong id="statDraws">0</strong>
+            </div>
+            <div class="card stat-tile">
+              <span>Win Rate</span>
+              <strong id="statWinRate">0%</strong>
+            </div>
+            <div class="card stat-tile">
+              <span>Current Streak</span>
+              <strong id="statStreak">0</strong>
+            </div>
+            <div class="card stat-tile">
+              <span>Best Streak</span>
+              <strong id="statBestStreak">0</strong>
+            </div>
+            <div class="card stat-tile">
+              <span>Hard AI Wins</span>
+              <strong id="statHardWins" class="text-gold">0</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
